@@ -1,10 +1,11 @@
 import os
 import json
+from urllib.parse import quote_plus
 import requests
 from dotenv import load_dotenv
 from google import genai
 
-# 1. Load secret keys from .env
+# 1. Load secret keys from .env (or GitHub Actions secrets)
 load_dotenv()
 SEARCHAPI_KEY = os.getenv("SEARCHAPI_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -37,7 +38,7 @@ def fetch_amazon(query="laptop under 60000", amazon_domain="amazon.in"):
 
 
 def fetch_flipkart(query="laptop under 60000"):
-    """Fetch top 5 live Flipkart listings via Google Shopping (India)."""
+    """Fetch top 5 live Flipkart listings via Google Shopping (India) with direct Flipkart links."""
     url = "https://www.searchapi.io/api/v1/search"
     params = {
         "engine": "google_shopping",
@@ -66,14 +67,18 @@ def fetch_flipkart(query="laptop under 60000"):
             "title": item.get("title"),
             "price": item.get("price"),
             "rating": item.get("rating"),
-            "link": item.get("product_link") or item.get("link"),
+            "link": (
+                item.get("link")
+                if item.get("link") and "google." not in item.get("link")
+                else f"https://www.flipkart.com/search?q={quote_plus(item.get('title') or query)}"
+            ),
         }
         for item in flipkart_items
     ]
 
 
 def analyze_with_gemini(laptops):
-    """Send all listings to Gemini and format a clean, emoji-only Telegram alert."""
+    """Send all listings to Gemini and format a clean, emoji-only Telegram alert with links."""
     client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = f"""
 You are a smart shopping assistant. Below are live laptop listings from Amazon and Flipkart.
@@ -81,10 +86,9 @@ Pick the single best deal overall and format the message specifically for Telegr
 
 Formatting rules (VERY IMPORTANT):
 - Do NOT use any Markdown symbols like **, *, #, or ###.
-- Use clean emojis/symbols instead (for example: 🏆, 💰, ⭐, ✅, 📋, 🔹).
+- Use clean emojis/symbols instead (for example: 🏆, 💰, 🔗, ✅, 📋, 🔹).
 - Keep the message short, neat, and easy to read on a phone screen.
 - Include the exact URL from the "link" field without shortening or changing it.
-
 
 Structure:
 🏆 BEST DEAL OVERALL: [Title]
@@ -106,7 +110,6 @@ Why it wins:
 🔹 [Title] ([source]) — [Price]
 🔗 [link]
 
-
 Listings:
 {json.dumps(laptops, indent=2)}
 """
@@ -125,6 +128,7 @@ def send_to_telegram(message):
     payload = {
         "chat_id": chat_id,
         "text": message,
+        "disable_web_page_preview": True,
     }
     response = requests.post(url, json=payload, timeout=30)
     response.raise_for_status()
