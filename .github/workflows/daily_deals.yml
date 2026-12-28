@@ -1,9 +1,8 @@
 name: Daily AI Deal Finder
 
 on:
-  schedule:
-    - cron: "0 8 * * *" # Runs every day at 08:00 UTC (09:00 CET)
-  workflow_dispatch: # Lets you click "Run workflow" manually anytime
+
+  workflow_dispatch: null
 
 jobs:
   run-deal-finder:
