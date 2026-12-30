@@ -16,16 +16,14 @@
 | Hosting & schedule | `cron-job.org` → GitHub Actions REST API (`workflow_dispatch`) — Daily at 08:00 UTC (09:00 CET) |
 | Cost | **$0 / month** |
 | Current status | Live & automated (v3) |
-| Last updated | 28 December 2026 |
+| Last updated | 30 December 2026 |
 
 ---
 
 ## Demo
 
-<!-- Replace YOUR_DEMO_LINK with your recorded 50-second video/GIF once ready -->
-![AI Deal Finder Demo](YOUR_DEMO_LINK)
+https://github.com/user-attachments/assets/57e79240-cdf0-4b64-8ec8-217a568fd3b8
 
----
 
 ## Overview
 
